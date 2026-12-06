@@ -14,7 +14,7 @@ import {
 import { fromBitField } from '../core/bitfield';
 import { PERMISSION_MASKS } from '../constants/masks';
 import { AccessControlException } from '../types/errors';
-import { Grant, NormalizedRole, RoleOrGrant } from '../types/roles';
+import { AccessGrant, NormalizedRole, RoleOrGrant } from '../types/roles';
 
 // A small pool of zones so that entries overlap on the same zone often.
 const ZONES = ['content', 'users', 'admin', 'billing'] as const;
@@ -32,7 +32,7 @@ const and = (a: number, b: number) => Number(BigInt(a) & BigInt(b));
 
 const access = fc.dictionary(fc.constantFrom(...ZONES), bits);
 
-const grant: fc.Arbitrary<Grant> = access.map((a) => ({ access: a }));
+const grant: fc.Arbitrary<AccessGrant> = access.map((a) => ({ access: a }));
 
 const role: fc.Arbitrary<NormalizedRole> = fc.record({
   id: fc.uuid(),
@@ -98,7 +98,7 @@ describe('roles and grants (property based)', () => {
       fc.property(
         fc.array(role, { maxLength: 8 }).chain((roles) => fc.tuple(fc.constant(roles), needFor(roles))),
         ([roles, need]) => {
-          const asGrants: Grant[] = roles.map((r) => ({ access: r.access }));
+          const asGrants: AccessGrant[] = roles.map((r) => ({ access: r.access }));
 
           expect(collapseRoles(asGrants)).toEqual(collapseRoles(roles));
           expect(checkPermission(need, asGrants)).toBe(checkPermission(need, roles));
