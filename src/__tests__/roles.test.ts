@@ -105,6 +105,30 @@ describe('Role management', () => {
       const result = collapseRoles([]);
       expect(result).toEqual({});
     });
+
+    it('should OR the bits of a grant without an id or name with the role bits', () => {
+      const result = collapseRoles([
+        ...mockUser.roles,
+        { access: { content: PERMISSION_MASKS.DELETE, billing: PERMISSION_MASKS.READ } },
+      ]);
+
+      expect(result).toEqual({
+        content:
+          PERMISSION_MASKS.CREATE | PERMISSION_MASKS.READ | PERMISSION_MASKS.UPDATE | PERMISSION_MASKS.DELETE,
+        admin: PERMISSION_MASKS.READ,
+        users: PERMISSION_MASKS.READ | PERMISSION_MASKS.UPDATE,
+        billing: PERMISSION_MASKS.READ,
+      });
+    });
+
+    it('should name the grant, not a role, when a grant holds an invalid value', () => {
+      expect(() => collapseRoles([{ access: { content: -1 } }])).toThrow(
+        "Invalid permission value for zone 'content' in grant: -1.",
+      );
+      expect(() => collapseRoles([{ access: { __proto_: 1 } }])).toThrow(
+        "Invalid zone name in grant: '__proto_'.",
+      );
+    });
   });
 
   describe('getGlobalPermissions', () => {
@@ -139,6 +163,22 @@ describe('Role management', () => {
     it('should return empty object for user with no roles', () => {
       const emptyUser: UserWithRoles = { id: 'user2', roles: [] };
       expect(getGlobalPermissions(emptyUser)).toEqual({});
+    });
+  });
+
+  describe('getGlobalPermissions with grants', () => {
+    it('should include zones that only a grant gives', () => {
+      const result = getGlobalPermissions({
+        roles: [...mockUser.roles, { access: { billing: PERMISSION_MASKS.READ } }],
+      });
+
+      expect(result.billing).toEqual({
+        create: false,
+        read: true,
+        update: false,
+        delete: false,
+        admin: false,
+      });
     });
   });
 

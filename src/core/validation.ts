@@ -55,6 +55,18 @@ export function isValidZoneName(zoneName: string): boolean {
 }
 
 /**
+ * Formats a rejected value for an error message.
+ * A value of the wrong type is shown by its type, because turning an arbitrary
+ * value into a string can itself throw (a symbol, or an object without toString).
+ */
+function describeValue(value: unknown, expected: 'string' | 'number'): string {
+  if (typeof value !== expected) {
+    return `(${value === null ? 'null' : typeof value})`;
+  }
+  return expected === 'string' ? `'${value as string}'` : String(value);
+}
+
+/**
  * Validates a zone name and throws an exception if invalid
  * @param zoneName The zone name to validate
  * @param context Additional context for error messages
@@ -79,7 +91,7 @@ export function validateZoneName(zoneName: string, context = 'zone name'): void 
     }
 
     throw new AccessControlException({
-      message: `Invalid ${context}: '${zoneName}'. ${reason}`,
+      message: `Invalid ${context}: ${describeValue(zoneName, 'string')}. ${reason}`,
       status: 'invalid_permission',
     });
   }
@@ -182,7 +194,7 @@ export function validateBitField(bitField: number, context = 'permission bitfiel
     }
     
     throw new AccessControlException({
-      message: `Invalid ${context}: ${bitField}. ${reason}`,
+      message: `Invalid ${context}: ${describeValue(bitField, 'number')}. ${reason}`,
       status: 'invalid_permission',
     });
   }
@@ -197,7 +209,7 @@ export function validateBitField(bitField: number, context = 'permission bitfiel
 export function validatePermissionMask(permission: number, context = 'permission mask'): void {
   if (!isValidPermissionMask(permission)) {
     throw new AccessControlException({
-      message: `Invalid ${context}: ${permission}. Must be a valid permission mask or combination.`,
+      message: `Invalid ${context}: ${describeValue(permission, 'number')}. Must be a valid permission mask or combination.`,
       status: 'invalid_permission',
     });
   }
@@ -248,7 +260,8 @@ export function describeBitField(bitField: number): string {
   // Check for unknown/future permission bits
   const knownBits = PERMISSION_MASKS.ADMIN | PERMISSION_MASKS.CREATE | PERMISSION_MASKS.READ |
                    PERMISSION_MASKS.UPDATE | PERMISSION_MASKS.DELETE;
-  const unknownBits = bitField & ~knownBits;
+  // >>> 0 keeps the result unsigned when bit 31 is set
+  const unknownBits = (bitField & ~knownBits) >>> 0;
   
   if (unknownBits !== 0) {
     permissions.push(`CUSTOM(${unknownBits})`);
@@ -272,7 +285,8 @@ export function validateAllowedPermissions(
   validateBitField(bitField, `${context} bitfield`);
   validateBitField(allowedPermissions, `${context} allowed permissions`);
 
-  const disallowedBits = bitField & ~allowedPermissions;
+  // >>> 0 keeps the result unsigned when bit 31 is set
+  const disallowedBits = (bitField & ~allowedPermissions) >>> 0;
   if (disallowedBits !== 0) {
     throw new AccessControlException({
       message: `${context}: Bitfield contains disallowed permissions. ` +

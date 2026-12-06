@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Grants without a role** - New `AccessGrant` type (`{ access: ZoneAccess }`) for permissions that do not come from a role, and `RoleOrGrant` (`NormalizedRole | AccessGrant`)
+  - `checkPermission`, `assertAccess`, `collapseRoles`, `getGlobalPermissions`, `getUserPermissions`, `hasPermissions`, `userHasZonePermission`, `getUserZonePermissions`, `getUserZones` and `getUserZonesWithPermission` accept `Array<RoleOrGrant>` and OR a grant's bits with the role bits
+  - New `ZoneAccess` type (`Record<string, number>`), the shared type of `access` on `AccessGrant` and `NormalizedRole`
+  - `NormalizedRole` and `UserWithRoles` keep the same shape, so code that reads `id` or `name` from a role still compiles
+  - A validation error for a grant says "in grant" where a role's says "in role '<name>'"
+- Property based tests (fast-check) for collapsing and checking a mix of roles and grants
+- Property based tests for bitfield conversion, validation, item-level permissions and role normalization
+- `pnpm typecheck` now also compiles the test files
+
+### Fixed
+- **Permission bit 31** - A permission value with bit 31 set (`0x80000000` and above) passes validation but was mishandled, because JavaScript bitwise operators return signed results
+  - `collapseRoles` and `combinePermissions` returned a negative number
+  - `hasPermission` and `checkPermission` reported the bit as missing
+  - `getGlobalPermissions` and `getUserPermissions` threw "Must be non-negative"
+  - `describeBitField` reported a negative custom value
+- **Validation errors for values of the wrong type** - `validateZoneName`, `validateBitField` and `validatePermissionMask` threw a `TypeError` instead of `AccessControlException` for a value that cannot be turned into a string, such as a symbol. The message now shows the type of such a value, for example `Invalid zone name: (object). Must be a string.`
+
 ### Security Improvements
 - **Zone name validation** - Zone names are now validated to prevent prototype pollution and method override attacks
   - Reserved property names (`__proto__`, `constructor`, `toString`, etc.) are rejected

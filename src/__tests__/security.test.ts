@@ -58,7 +58,7 @@ describe('Security Tests - Permission Escalation Prevention', () => {
         name: 'Malicious Role',
         access: [
           {
-            zone: { name: 'content' },
+            zone: { id: 'zone1', name: 'content' },
             permission: -1, // Malicious permission value
           },
         ],
@@ -145,7 +145,7 @@ describe('Security Tests - Permission Escalation Prevention', () => {
         name: 'Suspicious Role',
         access: [
           {
-            zone: { name: 'admin' },
+            zone: { id: 'zone1', name: 'admin' },
             permission: Number.MAX_SAFE_INTEGER, // Attempt to get all permissions
           },
         ],
@@ -234,7 +234,7 @@ describe('Security Tests - Permission Escalation Prevention', () => {
           id: 'malicious',
           name: 'Malicious Role',
           access: [
-            { zone: { name: '__proto__' }, permission: PERMISSION_MASKS.CREATE | PERMISSION_MASKS.READ | PERMISSION_MASKS.UPDATE | PERMISSION_MASKS.DELETE },
+            { zone: { id: 'zone1', name: '__proto__' }, permission: PERMISSION_MASKS.CREATE | PERMISSION_MASKS.READ | PERMISSION_MASKS.UPDATE | PERMISSION_MASKS.DELETE },
           ],
         };
 
@@ -276,7 +276,7 @@ describe('Security Tests - Permission Escalation Prevention', () => {
         const safeObj = createSafeObject<Record<string, number>>();
         safeObj['__proto__'] = 4;
 
-        expect(Object.hasOwn(safeObj, '__proto__')).toBe(true);
+        expect(Object.prototype.hasOwnProperty.call(safeObj, '__proto__')).toBe(true);
         expect(safeObj['__proto__']).toBe(4);
       });
     });
@@ -287,7 +287,7 @@ describe('Security Tests - Permission Escalation Prevention', () => {
           id: 'attacker',
           name: 'Attacker',
           access: [
-            { zone: { name: '__proto__' }, permission: PERMISSION_MASKS.CREATE | PERMISSION_MASKS.READ | PERMISSION_MASKS.UPDATE | PERMISSION_MASKS.DELETE | PERMISSION_MASKS.ADMIN },
+            { zone: { id: 'zone1', name: '__proto__' }, permission: PERMISSION_MASKS.CREATE | PERMISSION_MASKS.READ | PERMISSION_MASKS.UPDATE | PERMISSION_MASKS.DELETE | PERMISSION_MASKS.ADMIN },
           ],
         };
 
