@@ -335,8 +335,9 @@ import type {
 
   // User types
   NormalizedRole,          // Role with access as Record<string, number>
-  Grant,                   // Pick<NormalizedRole, 'access'>, no id or name
-  RoleOrGrant,             // NormalizedRole | Grant
+  ZoneAccess,              // Record<string, number>: zone name to permission bits
+  AccessGrant,             // { access: ZoneAccess }, no id or name
+  RoleOrGrant,             // NormalizedRole | AccessGrant
   UserWithRoles,           // User with normalized roles
   UserWithZonePermissions, // User with computed zone permissions
 } from 'access-zones';

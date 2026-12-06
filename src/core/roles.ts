@@ -1,4 +1,4 @@
-import { NormalizedRole, RoleOrGrant, RoleWithAccess, UserWithRoles, UserWithZonePermissions } from '../types/roles';
+import { NormalizedRole, RoleOrGrant, RoleWithAccess, ZoneAccess, UserWithRoles, UserWithZonePermissions } from '../types/roles';
 import { ZonePermissions } from '../types/permissions';
 import { fromBitField } from './bitfield';
 import { validateBitField, validateZoneName, createSafeObject } from './validation';
@@ -10,7 +10,7 @@ import { validateBitField, validateZoneName, createSafeObject } from './validati
  * @throws {AccessControlException} If any permission value or zone name is invalid
  */
 export function normalizeRole(role: RoleWithAccess): NormalizedRole {
-  const access = createSafeObject<Record<string, number>>();
+  const access = createSafeObject<ZoneAccess>();
 
   for (const roleAccess of role.access) {
     const zoneName = roleAccess.zone.name;
@@ -42,8 +42,8 @@ export function normalizeRoles(roles: Array<RoleWithAccess>): Array<NormalizedRo
  * @returns Combined permissions object (null-prototype object safe from prototype pollution)
  * @throws {AccessControlException} If any permission value or zone name is invalid
  */
-export function collapseRoles(roles: Array<RoleOrGrant>): Record<string, number> {
-  const result = createSafeObject<Record<string, number>>();
+export function collapseRoles(roles: Array<RoleOrGrant>): ZoneAccess {
+  const result = createSafeObject<ZoneAccess>();
 
   for (const role of roles) {
     const source = 'name' in role ? `role '${role.name}'` : 'grant';

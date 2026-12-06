@@ -1,5 +1,6 @@
 import { PERMISSION_MASKS } from '../constants/masks';
 import { Permission, PermissionInput } from '../types/permissions';
+import { ZoneAccess } from '../types/roles';
 import { validateBitField, validatePermissionMask, validateZoneName, createSafeObject } from './validation';
 
 /**
@@ -40,8 +41,8 @@ export function fromBitField(bitField: number): Permission {
  * @returns Object mapping zone names to bitfield numbers (null-prototype object)
  * @throws {AccessControlException} If any zone name is invalid
  */
-export function roleToBitField(permissions: Record<string, Permission>): Record<string, number> {
-  const result = createSafeObject<Record<string, number>>();
+export function roleToBitField(permissions: Record<string, Permission>): ZoneAccess {
+  const result = createSafeObject<ZoneAccess>();
 
   for (const [zoneName, permission] of Object.entries(permissions)) {
     validateZoneName(zoneName, 'zone name in permission object');

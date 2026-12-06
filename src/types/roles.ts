@@ -37,27 +37,32 @@ export interface RoleWithAccess extends BaseRole {
 }
 
 /**
- * Normalized role for internal processing
+ * Zone permissions as bitfields: zone name to permission bits.
  */
-export interface NormalizedRole {
-  id: string;
-  name: string;
-  access: Record<string, number>;
-}
+export type ZoneAccess = Record<string, number>;
 
 /**
  * A bare set of zone permissions that does not belong to a role.
  * Use it for permissions that come from somewhere other than a role,
  * such as a direct grant to a user. It has no id or name.
- * Its access shape is taken from NormalizedRole so the two cannot drift apart.
  */
-export type Grant = Pick<NormalizedRole, 'access'>;
+export interface AccessGrant {
+  access: ZoneAccess;
+}
+
+/**
+ * Normalized role for internal processing
+ */
+export interface NormalizedRole extends AccessGrant {
+  id: string;
+  name: string;
+}
 
 /**
  * Anything that contributes zone permissions: a role, or a grant without one.
  * Permission checks OR the bits of every entry together.
  */
-export type RoleOrGrant = NormalizedRole | Grant;
+export type RoleOrGrant = NormalizedRole | AccessGrant;
 
 /**
  * User interface - database agnostic

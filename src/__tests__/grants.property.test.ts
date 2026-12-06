@@ -2,7 +2,7 @@ import fc from 'fast-check';
 import { checkPermission } from '../core/permissions';
 import { collapseRoles, getGlobalPermissions } from '../core/roles';
 import { fromBitField } from '../core/bitfield';
-import { Grant, NormalizedRole, RoleOrGrant } from '../types/roles';
+import { AccessGrant, NormalizedRole, RoleOrGrant } from '../types/roles';
 
 // A small pool of zones so that entries overlap on the same zone often.
 const ZONES = ['content', 'users', 'admin', 'billing'] as const;
@@ -12,7 +12,7 @@ const bits = fc.integer({ min: 0, max: 31 });
 
 const access = fc.dictionary(fc.constantFrom(...ZONES), bits);
 
-const grant: fc.Arbitrary<Grant> = access.map((a) => ({ access: a }));
+const grant: fc.Arbitrary<AccessGrant> = access.map((a) => ({ access: a }));
 
 const role: fc.Arbitrary<NormalizedRole> = fc.record({
   id: fc.uuid(),
@@ -52,7 +52,7 @@ describe('roles and grants (property based)', () => {
   it('gives a role the same permissions with or without its id and name', () => {
     fc.assert(
       fc.property(fc.array(role, { maxLength: 8 }), needed, (roles, need) => {
-        const asGrants: Grant[] = roles.map((r) => ({ access: r.access }));
+        const asGrants: AccessGrant[] = roles.map((r) => ({ access: r.access }));
 
         expect(collapseRoles(asGrants)).toEqual(collapseRoles(roles));
         expect(checkPermission(need, asGrants)).toBe(checkPermission(need, roles));
