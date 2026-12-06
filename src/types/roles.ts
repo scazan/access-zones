@@ -46,6 +46,20 @@ export interface NormalizedRole {
 }
 
 /**
+ * A bare set of zone permissions that does not belong to a role.
+ * Use it for permissions that come from somewhere other than a role,
+ * such as a direct grant to a user. It has no id or name.
+ * Its access shape is taken from NormalizedRole so the two cannot drift apart.
+ */
+export type Grant = Pick<NormalizedRole, 'access'>;
+
+/**
+ * Anything that contributes zone permissions: a role, or a grant without one.
+ * Permission checks OR the bits of every entry together.
+ */
+export type RoleOrGrant = NormalizedRole | Grant;
+
+/**
  * User interface - database agnostic
  * Note: Only id is required for RBAC functionality.
  * Additional fields like email, createdAt, etc. can be included in your database models.
