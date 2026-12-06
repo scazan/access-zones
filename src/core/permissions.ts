@@ -34,7 +34,8 @@ function checkSinglePermission(
   // Check each required permission
   Object.entries(neededCopy).forEach(([section, neededAccessBits]) => {
     const userPermissions = currentPermissions[section] || 0;
-    const hasAccess = (neededAccessBits! & userPermissions) === neededAccessBits!;
+    // >>> 0 keeps the result unsigned when bit 31 is set
+    const hasAccess = ((neededAccessBits! & userPermissions) >>> 0) === neededAccessBits!;
     accessCount += hasAccess ? 1 : 0;
   });
 
@@ -158,7 +159,8 @@ export function getUserPermissions(
     // Apply global restrictions if they exist
     if (global !== undefined) {
       const globalBitField = normalizePermissionToBitField(global);
-      return fromBitField(zonePermissions & globalBitField);
+      // >>> 0 keeps the result unsigned when bit 31 is set
+      return fromBitField((zonePermissions & globalBitField) >>> 0);
     }
 
     return fromBitField(zonePermissions);
