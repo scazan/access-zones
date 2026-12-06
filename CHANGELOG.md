@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Grants without a role** - New `AccessGrant` type (`{ access: ZoneAccess }`) for permissions that do not come from a role, and `RoleOrGrant` (`NormalizedRole | AccessGrant`)
+  - `checkPermission`, `assertAccess`, `collapseRoles`, `getGlobalPermissions`, `getUserPermissions`, `hasPermissions`, `userHasZonePermission`, `getUserZonePermissions`, `getUserZones` and `getUserZonesWithPermission` accept `Array<RoleOrGrant>` and OR a grant's bits with the role bits
+  - New `ZoneAccess` type (`Record<string, number>`), the shared type of `access` on `AccessGrant` and `NormalizedRole`
+  - `NormalizedRole` and `UserWithRoles` keep the same shape, so code that reads `id` or `name` from a role still compiles
+  - A validation error for a grant says "in grant" where a role's says "in role '<name>'"
+- Property based tests (fast-check) for collapsing and checking a mix of roles and grants
+
 ### Security Improvements
 - **Zone name validation** - Zone names are now validated to prevent prototype pollution and method override attacks
   - Reserved property names (`__proto__`, `constructor`, `toString`, etc.) are rejected

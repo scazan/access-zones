@@ -1,5 +1,5 @@
 import { AccessZonePermission, AccessZonePermissionInput, AccessControlledItem, ItemAccessSettings } from '../types/permissions';
-import { NormalizedRole, UserWithZonePermissions } from '../types/roles';
+import { RoleOrGrant, UserWithZonePermissions } from '../types/roles';
 import { AccessControlException } from '../types/errors';
 import { PERMISSION_MASKS } from '../constants/masks';
 import { collapseRoles } from './roles';
@@ -10,7 +10,7 @@ import { fromBitField, normalizePermissionToBitField, hasPermission } from './bi
  */
 function checkSinglePermission(
   needed: AccessZonePermission,
-  currentRoles: Array<NormalizedRole>,
+  currentRoles: Array<RoleOrGrant>,
 ): boolean {
   // Create a copy to avoid mutating the original
   const neededCopy = { ...needed };
@@ -45,12 +45,12 @@ function checkSinglePermission(
  * Check if user has the required permissions across specified zones.
  * Accepts a single permission object or an array (OR logic: passes if any item matches).
  * @param needed Required permissions by zone (or array for OR logic)
- * @param currentRoles User's current roles
+ * @param currentRoles User's current roles and grants
  * @returns True if user has all required permissions
  */
 export function checkPermission(
   needed: AccessZonePermissionInput,
-  currentRoles: Array<NormalizedRole>,
+  currentRoles: Array<RoleOrGrant>,
 ): boolean {
   if (Array.isArray(needed)) {
     if (needed.length === 0) {
@@ -64,12 +64,12 @@ export function checkPermission(
 /**
  * Assert that user has required permissions, throw error if not
  * @param needed Required permissions by zone
- * @param currentRoles User's current roles
+ * @param currentRoles User's current roles and grants
  * @throws AccessControlException if permissions are insufficient
  */
 export function assertAccess(
   needed: AccessZonePermissionInput,
-  currentRoles: Array<NormalizedRole>,
+  currentRoles: Array<RoleOrGrant>,
 ): void {
   if (!checkPermission(needed, currentRoles)) {
     throw new AccessControlException({
@@ -113,7 +113,7 @@ export function assertDataAccess(
  * @returns Permission object for the zone
  */
 export function getUserPermissions(
-  user: { id: string; roles: Array<NormalizedRole> },
+  user: { id: string; roles: Array<RoleOrGrant> },
   item: AccessControlledItem,
   zoneKey: string,
 ) {
@@ -199,7 +199,7 @@ export function transformItemAccessSchema(access: ItemAccessSettings): ItemAcces
  * @returns True if user has required access
  */
 export function hasPermissions(
-  user: { roles: Array<NormalizedRole> },
+  user: { roles: Array<RoleOrGrant> },
   item: AccessControlledItem,
   write = false,
 ): boolean {
@@ -230,7 +230,7 @@ export function hasPermissions(
  * @returns True if user has the permission
  */
 export function userHasZonePermission(
-  user: { roles: Array<NormalizedRole> },
+  user: { roles: Array<RoleOrGrant> },
   zoneName: string,
   permission: number,
 ): boolean {
@@ -246,7 +246,7 @@ export function userHasZonePermission(
  * @returns Permission object for the zone
  */
 export function getUserZonePermissions(
-  user: { roles: Array<NormalizedRole> },
+  user: { roles: Array<RoleOrGrant> },
   zoneName: string,
 ) {
   const userPermissions = collapseRoles(user.roles);

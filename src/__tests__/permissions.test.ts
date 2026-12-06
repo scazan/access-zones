@@ -141,6 +141,23 @@ describe('Permission checking', () => {
     });
   });
 
+  describe('checkPermission with grants', () => {
+    const deleteContent = { access: { content: PERMISSION_MASKS.DELETE } };
+
+    it('should pass on a grant alone', () => {
+      expect(checkPermission({ content: PERMISSION_MASKS.DELETE }, [deleteContent])).toBe(true);
+      expect(checkPermission({ content: PERMISSION_MASKS.READ }, [deleteContent])).toBe(false);
+    });
+
+    it('should combine a grant with roles to satisfy one requirement', () => {
+      const required = { content: PERMISSION_MASKS.UPDATE | PERMISSION_MASKS.DELETE };
+
+      expect(checkPermission(required, mockRoles)).toBe(false);
+      expect(checkPermission(required, [...mockRoles, deleteContent])).toBe(true);
+      expect(() => assertAccess(required, [...mockRoles, deleteContent])).not.toThrow();
+    });
+  });
+
   describe('assertAccess', () => {
     it('should not throw when user has required permissions', () => {
       const needed = {
