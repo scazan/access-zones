@@ -88,7 +88,8 @@ export function hasPermission(bitField: number, permission: number): boolean {
   validateBitField(bitField, 'permission bitfield');
   validatePermissionMask(permission, 'permission mask');
   
-  return (bitField & permission) === permission;
+  // >>> 0 keeps the result unsigned when bit 31 is set
+  return ((bitField & permission) >>> 0) === permission;
 }
 
 /**
@@ -103,5 +104,6 @@ export function combinePermissions(...bitFields: number[]): number {
     validateBitField(bitField, `bitfield at index ${index}`);
   });
   
-  return bitFields.reduce((combined, bitField) => combined | bitField, 0);
+  // >>> 0 keeps the result unsigned when bit 31 is set
+  return bitFields.reduce((combined, bitField) => (combined | bitField) >>> 0, 0);
 }

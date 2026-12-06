@@ -51,7 +51,8 @@ export function collapseRoles(roles: Array<RoleOrGrant>): Record<string, number>
     for (const [zoneName, permission] of Object.entries(role.access)) {
       validateZoneName(zoneName, `zone name in ${source}`);
       validateBitField(permission, `permission value for zone '${zoneName}' in ${source}`);
-      result[zoneName] = (result[zoneName] || 0) | permission;
+      // >>> 0 keeps the result unsigned when bit 31 is set
+      result[zoneName] = ((result[zoneName] || 0) | permission) >>> 0;
     }
   }
 
